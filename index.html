@@ -1,42 +1,93 @@
-नया पूरा HTML कोड पेस्ट 
-let coins = Number(localStorage.getItem("coins")) || 0;
+ 
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coin Catcher</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #101a35;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    .card {
+      max-width: 400px;
+      margin: 50px auto;
+      padding: 25px;
+      background: #1d2c50;
+      border-radius: 18px;
+    }
+    h1 { color: gold; }
+    .coins {
+      font-size: 40px;
+      color: gold;
+      margin: 25px;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      margin: 10px 0;
+      border: 0;
+      border-radius: 10px;
+      background: gold;
+      color: #101a35;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    #message { color: #8cffb0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🪙 Coin Catcher</h1>
+    <p>आपका Wallet</p>
+    <div class="coins"><span id="coins">0</span> 🪙</div>
+    <button onclick="collectCoin()">Collect Coin +1</button>
+    <button onclick="dailyBonus()">Daily Bonus +10</button>
+    <p id="message">Coin Catcher में आपका स्वागत है!</p>
+  </div>
 
-let bonusClaimed =
-  localStorage.getItem("bonusClaimed") ===
-  new Date().toDateString();
+  <script>
+    let coins = Number(localStorage.getItem("coins")) || 0;
+    let bonusClaimed =
+      localStorage.getItem("bonusClaimed") ===
+      new Date().toDateString();
 
-function updateWallet() {
-  document.getElementById("coins").innerText = coins;
-  localStorage.setItem("coins", coins);
-}
+    function updateWallet() {
+      document.getElementById("coins").innerText = coins;
+      localStorage.setItem("coins", coins);
+    }
 
-function collectCoin() {
-  coins += 1;
-  updateWallet();
+    function collectCoin() {
+      coins += 1;
+      updateWallet();
+      document.getElementById("message").innerText =
+        "आपको 1 Demo Coin मिला!";
+    }
 
-  document.getElementById("message").innerText =
-    "बधाई हो! आपको 1 Coin मिला।";
-}
+    function dailyBonus() {
+      if (bonusClaimed) {
+        document.getElementById("message").innerText =
+          "आज का बोनस मिल चुका है!";
+        return;
+      }
 
-function dailyBonus() {
-  if (bonusClaimed) {
-    document.getElementById("message").innerText =
-      "आज का बोनस पहले ही मिल चुका है!";
-    return;
-  }
+      coins += 10;
+      bonusClaimed = true;
+      localStorage.setItem(
+        "bonusClaimed",
+        new Date().toDateString()
+      );
+      updateWallet();
+      document.getElementById("message").innerText =
+        "आपको 10 Demo Bonus Coins मिले!";
+    }
 
-  coins += 10;
-  bonusClaimed = true;
-
-  localStorage.setItem(
-    "bonusClaimed",
-    new Date().toDateString()
-  );
-
-  updateWallet();
-
-  document.getElementById("message").innerText =
-    "आपको 10 Bonus Coins मिले!";
-}
-
-updateWallet();
+    updateWallet();
+  </script>
+</body>
+</html>
