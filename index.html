@@ -1,4 +1,4 @@
- 
+  
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -111,6 +111,7 @@ const auth = getAuth(app);
 let recaptchaVerifier;
 
 window.sendOTP = async function() {
+  alert("Send OTP बटन काम कर रहा है!");
   const phoneNumber =
     document.getElementById("phoneNumber").value.trim();
 
@@ -125,13 +126,13 @@ window.sendOTP = async function() {
       );
     }
 
-    await recaptchaVerifier.render();
+  alert("Firebase OTP भेजने की कोशिश कर रहा है!");
 
-    confirmationResult = await signInWithPhoneNumber(
-      auth,
-      phoneNumber,
-      recaptchaVerifier
-    );
+confirmationResult = await signInWithPhoneNumber(
+  auth,
+  phoneNumber,
+  recaptchaVerifier
+);
 
     message.innerText = "OTP भेज दिया गया है!";
   } catch (error) {
