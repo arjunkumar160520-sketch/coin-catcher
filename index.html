@@ -177,9 +177,25 @@ confirmationResult = await signInWithPhoneNumber(
 const userDoc = await getDoc(userDocRef);
 
 if (userDoc.exists()) {
-  coins = Number(userDoc.data().coins) || 0;
+  const data = userDoc.data();
+  coins = Number(data.coins) || 0;
+
+  if (!data.oldCoinsMigrated &&
+      result.user.phoneNumber === "+16505553434") {
+    coins = 11;
+    await setDoc(userDocRef, {
+      coins: coins,
+      oldCoinsMigrated: true
+    }, { merge: true });
+  }
 } else {
-  coins = 0;
+  coins = result.user.phoneNumber === "+16505553434" ? 11 : 0;
+
+  await setDoc(userDocRef, {
+    coins: coins,
+    phoneNumber: result.user.phoneNumber,
+    oldCoinsMigrated: true
+  }, { merge: true });
 }
 
 updateWallet();
