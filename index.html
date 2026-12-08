@@ -80,6 +80,7 @@ style="border-radius:50%; object-fit:cover;">
     <button onclick="editProfile()">✏️ Edit Profile</button>
 <p>User ID: CC1001</p>
 <p>Login Status: <span id="loginStatus">Demo Login</span></p>
+    <p>Mobile Number: <span id="profilePhone">Not logged in</span></p>
 <p>Total Demo Coins: <span id="profileCoins">0</span></p>
     <h1>🪙 Coin Catcher</h1>
     <p>आपका Wallet</p>
@@ -109,6 +110,11 @@ const firebaseConfig = {
 };
     const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+    const savedPhone = localStorage.getItem("profilePhone");
+
+if (savedPhone) {
+  document.getElementById("profilePhone").innerText = savedPhone;
+}
     let confirmationResult;
 let recaptchaVerifier;
 
@@ -153,10 +159,11 @@ confirmationResult = await signInWithPhoneNumber(
     }
 
     const result = await confirmationResult.confirm(otp);
+  localStorage.setItem("profilePhone", result.user.phoneNumber);
+document.getElementById("profilePhone").innerText = result.user.phoneNumber;
 
     localStorage.setItem("loginStatus", "Logged In");
     document.getElementById("loginStatus").innerText = "Logged In";
-
     message.innerText = "OTP सफलतापूर्वक Verify हो गया!";
   } catch (error) {
     message.innerText = "OTP Verify नहीं हुआ: " + error.message;
@@ -204,11 +211,6 @@ document.getElementById("loginStatus").innerText = savedLoginStatus;
   alert("आप सफलतापूर्वक Login हो गए!");
 }
 
-function logoutUser() {
-  localStorage.setItem("loginStatus", "Logged Out");
-  document.getElementById("loginStatus").innerText = "Logged Out";
-  alert("आप Logout हो गए!");
-}
 function editProfile() {
   let newName = prompt("अपना नाम लिखें:");
 
