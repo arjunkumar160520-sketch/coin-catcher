@@ -100,6 +100,12 @@ import {
   signInWithPhoneNumber,
   signOut
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+    import {
+  getFirestore,
+  doc,
+  setDoc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
   apiKey: "AIzaSyCCuWFd439ecNu1QrGtBxusEeEO4nGirrY",
@@ -111,6 +117,7 @@ const firebaseConfig = {
   measurementId: "G-HXF7LRX4WX"
 };
     const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
 const auth = getAuth(app);
     const savedPhone = localStorage.getItem("profilePhone");
 
@@ -166,6 +173,16 @@ confirmationResult = await signInWithPhoneNumber(
     }
 
     const result = await confirmationResult.confirm(otp);
+    const userDocRef = doc(db, "users", result.user.uid);
+const userDoc = await getDoc(userDocRef);
+
+if (userDoc.exists()) {
+  coins = Number(userDoc.data().coins) || 0;
+} else {
+  coins = 0;
+}
+
+updateWallet();
   localStorage.setItem("profilePhone", result.user.phoneNumber);
 document.getElementById("profilePhone").innerText = result.user.phoneNumber;
 
@@ -209,10 +226,22 @@ if (savedPhoto) {
     let savedLoginStatus = localStorage.getItem("loginStatus") || "Logged Out";
 
 document.getElementById("loginStatus").innerText = savedLoginStatus;
+    async function saveCoinsToFirebase() {
+  const user = auth.currentUser;
+
+  if (!user) return;
+
+  await setDoc(doc(db, "users", user.uid), {
+    coins: coins,
+    phoneNumber: user.phoneNumber
+  }, { merge: true });
+}
     function updateWallet() {
       document.getElementById("coins").innerText = coins;
       document.getElementById("profileCoins").innerText = coins;
       localStorage.setItem("coins", coins);
+      saveCoinsToFirebase();
+
     }
     document.getElementById("photoInput").addEventListener("change", function(event) {
   let file = event.target.files[0];
