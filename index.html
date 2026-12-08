@@ -115,6 +115,11 @@ const auth = getAuth(app);
 if (savedPhone) {
   document.getElementById("profilePhone").innerText = savedPhone;
 }
+    const savedStatus = localStorage.getItem("loginStatus");
+
+if (savedStatus) {
+  document.getElementById("loginStatus").innerText = savedStatus;
+}
     let confirmationResult;
 let recaptchaVerifier;
 
